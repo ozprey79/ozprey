@@ -3,6 +3,9 @@
 A SvelteKit portfolio with animated typography, WebGL letter walls, a blog,
 and film and music visualizations. Uses Svelte 5, Three.js, and GSAP.
 
+See the [visual design README](VISUAL_DESIGN_README.md) for the portfolio's
+palette, typography, page compositions, interactions, and responsive behavior.
+
 ## Development
 
 ```sh

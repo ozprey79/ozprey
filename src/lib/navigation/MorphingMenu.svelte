@@ -101,7 +101,7 @@
         onkeydown={handleKeydown}
       >
         <span class="bar-label dataviz-label">Dataviz</span>
-        <span class="back-mark" aria-hidden="true"></span>
+        <span class="back-mark" aria-hidden="true">✦</span>
       </button>
       <div
         id="dataviz-collections"
@@ -146,7 +146,7 @@
     position: absolute;
     left: max(6.3vw, env(safe-area-inset-left));
     right: max(6.3vw, env(safe-area-inset-right));
-    bottom: max(20px, 3vh, env(safe-area-inset-bottom));
+    top: max(20px, 3vh, env(safe-area-inset-top));
     display: grid;
     grid-template-columns: minmax(0, calc((100% - var(--menu-gap) * 2) / 3))
       minmax(0, calc((100% - var(--menu-gap) * 2) / 3)) minmax(0, 1fr);
@@ -163,6 +163,8 @@
     --bar-fill: transparent;
     --bar-stroke: var(--fill);
     --bar-ink: var(--fill);
+    top: auto;
+    bottom: max(20px, 3vh, env(safe-area-inset-bottom));
   }
 
   .bar-menu.open { opacity: 1; visibility: visible; transition-delay: 0s; }
@@ -286,9 +288,10 @@
   }
   .back-mark {
     position: absolute;
-    width: 10px;
-    height: 10px;
-    border: 1px solid currentColor;
+    width: 1em;
+    height: 1em;
+    font: 400 1rem / 1 var(--bfont);
+    text-align: center;
     color: inherit;
     opacity: 0;
     z-index: 1;
@@ -360,8 +363,6 @@
     box-shadow: inset 0 0 0 1px var(--fill);
   }
   .bar-control:focus-visible { outline: 1px solid var(--fill); outline-offset: 3px; }
-  .bar-control[aria-current='page'] .bar-label,
-  .dataviz.current .dataviz-label { text-decoration: underline; text-underline-offset: .2em; }
 
   @media (orientation: portrait) {
     .bar-menu { --bar-height: 36px; }

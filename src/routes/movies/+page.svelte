@@ -1,5 +1,6 @@
 <script>
 	import { onMount, tick } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { reveal, drawRules } from './reveal.js';
 	import OrbitChart from './OrbitChart.svelte';
 	import { abacusEntrance } from './abacusEntrance.js';
@@ -11,6 +12,7 @@
 	import MinimalSelect from './MinimalSelect.svelte';
 
 	let { data } = $props();
+	const hideArtwork = new MediaQuery('(max-width: 800px), (orientation: landscape) and (max-height: 500px)', true);
 	let titleComplete = $state(false);
 	function revealSummary(node, ready) {
 		let animations = [];
@@ -80,7 +82,7 @@
 </svelte:head>
 
 <main class="movies-page">
-	<MoviePanels ready={titleComplete}>
+	<MoviePanels ready={titleComplete} labels={['Title', hideArtwork.current ? 'Abacus' : 'Disc & abacus', 'Decades & directors', 'World map', 'The list']}>
 	<div class="movie-panel film-intro" aria-label="Film title and watching totals">
 	<FilmTitle oncomplete={() => titleComplete = true} />
 	<footer use:revealSummary={titleComplete} class="summary-bar" class:pending={!titleComplete} aria-hidden={!titleComplete}>
@@ -94,7 +96,7 @@
 	</footer>
 	</div>
 	{#if titleComplete}
-	<div class="movie-panel workspace-panel" aria-label="Disc and abacus">
+	<div class="movie-panel workspace-panel" aria-label={hideArtwork.current ? 'Abacus' : 'Disc and abacus'}>
 	{#if hoursLoading}
 		<p class="summary-note" role="status">Loading watch time{allTimeTotals ? `: ${number.format(totalsProcessed)} of ${number.format(allTimeTotals.total)} titles` : '…'}</p>
 	{:else if summaryPeriod === 'all' && totalsError}
@@ -104,7 +106,8 @@
 	{/if}
 	{#if summaryPeriod === 'all' && allTimeTotals?.stale}<p class="summary-note">Showing the last available watched archive.</p>{/if}
 
-	<div use:workspaceScroll class="film-workspace">
+	<div use:workspaceScroll class="film-workspace" class:artwork-hidden={hideArtwork.current}>
+	{#if !hideArtwork.current}
 	<div id="selected-film" bind:this={selectedPanel} style="scroll-margin-top:90px">
 		{#if selectedMovie}
 			<JewelCase movie={selectedMovie} />
@@ -112,6 +115,7 @@
 			<p style="margin-top:24px;opacity:.65">Select a bead to see its movie on disc.</p>
 		{/if}
 	</div>
+	{/if}
 
 	<section use:abacusEntrance class="chart-section abacus-panel" aria-labelledby="orbit-heading">
 		<div use:drawRules class="section-heading">
@@ -130,6 +134,8 @@
 <style>
 /* *{border: 1px solid red;} */
  .film-workspace { margin-top:46px; padding-bottom:24px; }
+ .film-workspace.artwork-hidden { grid-template-columns:1fr; }
+ .film-workspace.artwork-hidden .abacus-panel { margin-top:0; }
  @media(min-width:1100px) {
   .film-workspace { display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(24px,3vw,48px);align-items:start; }
   .film-workspace > * { min-width:0; }

@@ -93,8 +93,8 @@
 <style>
     .disco-panel { width: min(100%, 380px); margin: 40px 0 0 auto; border: 1px solid color-mix(in srgb, var(--fill) 24%, transparent); background: transparent; }
     .disco-panel.hero { position:relative; display:grid; grid-template-rows:minmax(0,1fr) auto; width:100%; height:100%; min-height:0; margin:0; border:0; padding-top:64px; }
-    .hero .screen { align-self:center; justify-self:center; width:auto; height:min(85vw,68svh,100%); aspect-ratio:1; }
-    .hero h1 { position:absolute; left:0; right:0; bottom:clamp(62px,12svh,120px); margin:0; text-align:center; font:400 clamp(6rem,24vw,22rem)/.8 var(--mfont); text-transform:uppercase; letter-spacing:-.055em; pointer-events:none; }
+    .hero .screen { grid-area:1 / 1; align-self:center; justify-self:center; width:auto; height:min(85vw,68svh,100%); aspect-ratio:1; }
+    .hero h1 { grid-area:1 / 1; align-self:center; z-index:1; margin:0; text-align:center; font:400 clamp(6rem,24vw,22rem)/.8 var(--mfont); text-transform:uppercase; letter-spacing:-.055em; pointer-events:none; }
     .hero .panel-footer { position:relative; padding:20px 0; }
     .hero .panel-footer p { font-size:1rem; }
     .panel-heading, .panel-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; }

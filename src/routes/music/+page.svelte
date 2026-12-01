@@ -1,4 +1,5 @@
 <script>
+	import { MediaQuery } from 'svelte/reactivity';
 	import Panels from '../movies/MoviePanels.svelte';
 	import DiscoPanel from '$lib/music_data/DiscoPanel.svelte';
 	import MinimalSelect from '../movies/MinimalSelect.svelte';
@@ -8,6 +9,7 @@
 	import MusicList from './MusicList.svelte';
 	import { reveal, drawRules } from '../movies/reveal.js';
 	let { data } = $props();
+	const hideArtwork = new MediaQuery('(max-width: 800px), (orientation: landscape) and (max-height: 500px)', true);
 	let view = $state('albums');
 	const items = $derived(view === 'albums' ? data.albums : data.singles);
 	const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
@@ -28,7 +30,7 @@
 </svelte:head>
 
 <main class="music-page">
-	<Panels ready={true} labels={['Music', 'Vinyl & orbit', 'Musicolet', 'The list']} panelLabel="Music panels">
+	<Panels ready={true} labels={['Music', hideArtwork.current ? 'Orbit' : 'Vinyl & orbit', 'Musicolet', 'The list']} panelLabel="Music panels">
 		<div class="movie-panel film-intro music-intro" aria-label="Music title and listening totals">
 			<DiscoPanel hero />
 			<footer class="summary-bar" use:drawRules>
@@ -41,10 +43,10 @@
 				<hr class="summary-rule" use:reveal={{ kind: 'line', duration: 1000 }} />
 			</footer>
 		</div>
-		<div class="movie-panel listening-panel" aria-label="Vinyl and Last.fm orbit">
+		<div class="movie-panel listening-panel" aria-label={hideArtwork.current ? 'Last.fm orbit' : 'Vinyl and Last.fm orbit'}>
 			{#if data.lastfmUnavailable}<p class="notice" role="status">Last.fm is temporarily unavailable. The Musicolet archive is still here.</p>{/if}
-			<div class="listening-workspace">
-				<Vinyl tracks={data.singles} />
+			<div class="listening-workspace" class:artwork-hidden={hideArtwork.current}>
+				{#if !hideArtwork.current}<Vinyl tracks={data.singles} />{/if}
 				<section class="orbit-panel" aria-labelledby="orbit-heading">
 					<div class="section-heading"><h2 id="orbit-heading">In orbit</h2><MinimalSelect label="Last.fm orbit view" bind:value={view}><option value="albums">Albums</option><option value="singles">Singles</option></MinimalSelect></div>
 					<MusicOrbit {items} {view} scrobbleCount={data.summary.scrobbles} range={data.range} />
@@ -84,7 +86,7 @@
 	.notice { margin-bottom:20px; font-size:1rem; opacity:.7; }
 	.source { margin-top:12px; font-size:.875rem; opacity:.65; line-height:1.5; }
 	.source a { color:inherit; }
-	@media(max-width:800px) and (orientation:portrait) { .listening-workspace { grid-template-columns:1fr; gap:64px; } }
+	.listening-workspace.artwork-hidden { grid-template-columns:1fr; }
 	@media(orientation:landscape) {
 		.music-page { width:100%; padding:0; }
 		.music-intro { height:100%; }

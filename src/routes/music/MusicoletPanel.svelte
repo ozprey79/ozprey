@@ -1,5 +1,6 @@
 <script>
 	import MinimalSelect from '../movies/MinimalSelect.svelte';
+	import DirectorChart from '../movies/DirectorChart.svelte';
 	import { reveal, drawRules } from '../movies/reveal.js';
 	import { releaseBins, topTen, trackValue } from '$lib/music_data/chartData.js';
 	let { data } = $props();
@@ -8,9 +9,12 @@
 	let selectedYear = $state(null);
 	let group = $state('composer');
 	let metric = $state('plays');
+	let showNames = $state(false);
+	let selectedName = $state('');
 	const groups = { composer: 'Composers', artist: 'Artists', album: 'Albums', track: 'Tracks' };
 	const number = new Intl.NumberFormat('en-IN');
 	const count = value => number.format(Math.round(value));
+	const shortName = name => name.replace(/\s*\((?:original\s+)?(?:motion\s+picture\s+)?(?:soundtrack|score)\)/gi, '').trim() || name;
 	function duration(ms) {
 		const minutes = Math.round(ms / 60000);
 		if (ms > 0 && !minutes) return '<1m';
@@ -26,7 +30,8 @@
 	const scopedTracks = $derived(data.tracks.filter(track =>
 		(selectedYear !== null ? track.year === selectedYear : decade !== null ? track.year !== null && track.year >= decade && track.year < decade + 10 : true)));
 	const rankings = $derived(topTen(scopedTracks, group, metric));
-	const rankingPeak = $derived(Math.max(1, ...rankings.map(([, value]) => value)));
+	const rankingNodes = $derived(rankings.map(([name, count]) => ({ name, count })));
+	const selectedRanking = $derived(rankings.find(([name]) => name === selectedName));
 	const scope = $derived(selectedYear !== null ? String(selectedYear) : decade !== null ? `${decade}s` : 'All releases');
 	const total = $derived(scopedTracks.reduce((sum, track) => sum + trackValue(track, metric), 0));
 	const missingDuration = $derived(scopedTracks.filter(track => !track.durationMs).reduce((sum, track) => sum + track.plays, 0));
@@ -68,18 +73,24 @@
 	<section class="ranking-section" aria-labelledby="music-top-heading">
 		<header class="heading" use:drawRules>
 			<h2 id="music-top-heading" use:reveal>Top 10</h2>
-			<MinimalSelect label="Group music top ten" bind:value={group}>{#each Object.entries(groups) as [value, name]}<option {value}>{name}</option>{/each}</MinimalSelect>
+			<div class="ranking-controls">
+				<button class="names-toggle" type="button" aria-label={showNames ? 'Hide music names' : 'Show music names'} title={showNames ? 'Hide music names' : 'Show music names'} aria-pressed={showNames} onclick={() => showNames = !showNames}>
+					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+						<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
+						{#if !showNames}<path d="m3 3 18 18" />{/if}
+					</svg>
+				</button>
+				<MinimalSelect label="Group music top ten" bind:value={group}>{#each Object.entries(groups) as [value, name]}<option {value}>{name}</option>{/each}</MinimalSelect>
+			</div>
 		</header>
 		<div class="ranking-summary" aria-live="polite"><span>{scope}</span><span>{format(total)} {metric === 'time' ? 'listened' : unit}</span></div>
-		<ol class="ranking-list" aria-live="polite" aria-label={`Top ten ${groups[group].toLowerCase()} by ${unit}`}>
-			{#each rankings as [name, value], index (name)}
-				<li>
-					<span class="rank">{String(index + 1).padStart(2, '0')}</span>
-					<span class="rank-content"><span class="name" title={name}>{name}</span><span class="rank-rail" aria-hidden="true"><span style:width={`${100 * value / rankingPeak}%`}></span></span></span>
-					<span class="rank-value">{format(value)}</span>
-				</li>
-			{:else}<li class="empty">No {groups[group].toLowerCase()} for this selection.</li>{/each}
-		</ol>
+		<p class="ranking-detail" aria-live="polite">{#if selectedRanking}{selectedRanking[0]} · {format(selectedRanking[1])} {unit}{:else}Size shows {unit} · select a fish or drag to explore.{/if}</p>
+		<div class="ranking-chart">
+			<DirectorChart directors={rankingNodes} {showNames} selected={selectedRanking?.[0] ?? ''}
+				ariaLabel={`Top ten ${groups[group].toLowerCase()} by ${unit}. Select a fish for details, or drag the shapes.`}
+				valueLabel={unit} formatValue={format} formatName={shortName} emptyMessage={`No ${groups[group].toLowerCase()} for this selection.`}
+				onselect={name => selectedName = selectedName === name ? '' : name} />
+		</div>
 		<footer class="chart-note">{count(scopedTracks.length)} tracks · ranked by {unit}.{#if metric === 'time'} Full track length × counted plays.{#if missingDuration} {count(missingDuration)} plays have no recorded track length.{/if}{/if}</footer>
 	</section>
 </div>
@@ -111,28 +122,25 @@
 	.ranking-summary { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; min-height:44px; padding-block:12px; font-size:.9rem; }
 	.ranking-summary > span:first-child { color:var(--heart); }
 	.ranking-summary > span:last-child { opacity:.65; }
-	.ranking-list { list-style:none; padding:0; margin:0; }
-	.ranking-list li { display:grid; grid-template-columns:2ch minmax(0,1fr) auto; align-items:center; gap:14px; min-height:44px; padding:10px 0; border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent); }
-	.rank { color:var(--heart); font-size:.875rem; font-variant-numeric:tabular-nums; }
-	.rank-content { min-width:0; }
-	.name { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:1rem; }
-	.rank-rail { display:block; height:2px; margin-top:6px; background:color-mix(in srgb,currentColor 10%,transparent); }
-	.rank-rail > span { display:block; height:100%; background:currentColor; opacity:.55; }
-	.ranking-list li:first-child .rank-rail > span { background:var(--heart); opacity:1; }
-	.rank-value { font-size:1rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+	.ranking-controls { display:flex; align-items:center; gap:8px; min-width:0; }
+	.names-toggle { display:grid; place-items:center; width:36px; min-height:44px; padding:6px; border:0; opacity:.65; }
+	.names-toggle:hover { opacity:1; }
+	.names-toggle[aria-pressed="true"] { color:var(--heart); opacity:1; }
+	.names-toggle svg { display:block; width:22px; height:22px; }
+	.ranking-detail { min-height:2.8em; font-size:.875rem; line-height:1.4; opacity:.65; overflow-wrap:anywhere; }
+	.ranking-chart { min-width:0; }
 	.empty { margin:24px 0; font-size:1rem; opacity:.65; }
-	.ranking-list li.empty { display:block; }
 	@media(max-width:800px) and (orientation:portrait) { .musicolet-panel { grid-template-columns:1fr; gap:56px; } .plot { height:250px; } }
 	@media(orientation:landscape) {
 		.release-section, .ranking-section { display:flex; flex-direction:column; min-height:0; }
 		h2 { font-size:clamp(24px,5svh,48px); }
 		.heading { flex:none; padding-bottom:10px; }
-		.chart-controls, .chart-caption, .ranking-summary, .chart-note { flex:none; }
+		.chart-controls, .chart-caption, .ranking-summary, .ranking-detail, .chart-note { flex:none; }
 		.decades { flex:1; min-height:0; }
 		.column { display:flex; flex-direction:column; min-height:0; }
 		.plot { flex:1; width:100%; height:auto; min-height:0; }
-		.ranking-list { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-rows:repeat(10,minmax(44px,1fr)); }
-		.ranking-list li { padding-block:6px; }
+		.ranking-chart { display:flex; flex-direction:column; flex:1; min-height:0; }
+		.ranking-chart :global(svg) { flex:1; min-height:0; height:0; width:100%; }
 		.chart-note { margin-top:12px; }
 	}
 </style>
