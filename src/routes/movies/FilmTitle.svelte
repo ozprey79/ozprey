@@ -82,16 +82,16 @@
 		<!-- Center FILM's bounds (55.661434–149.06777, 82.84299–133.82156) in the viewBox. -->
 		<g transform="translate(7.635398 1.167725)">
 			<g clip-path={`url(#${id}-ground)`}>
-				<g bind:this={lettering}><path bind:this={letters} class="film" fill={`url(#${id}-film-gradient)`} d={filmFinal} /></g>
+				<g bind:this={lettering}><path bind:this={letters} class="film" fill='var(--fill)' d={filmFinal} /></g>
 			</g>
 		</g>
 		<!-- Match the menu's background-coloured backing at 2.8 times the ink width. -->
 		<g class="signature backing">
-			<path bind:this={handwritingBacking} d={signature} stroke-width="2.5" />
+			<path bind:this={handwritingBacking} d={signature} stroke-width="5.5" />
 			<path bind:this={heartBacking} d={heart} stroke-width="3.018848" />
 		</g>
 		<g class="signature" style:stroke=var(--heart)>
-			<path bind:this={handwriting} d={signature} />
+			<path bind:this={handwriting} d={signature} stroke-width="2.07816"/>
 			<path bind:this={heartStroke} d={heart} stroke-width="1.07816" />
 		</g>
 	</svg>

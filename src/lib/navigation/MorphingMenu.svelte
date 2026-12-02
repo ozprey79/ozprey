@@ -25,7 +25,7 @@
   onMount(() => {
     const labels = [...menu.querySelectorAll('.bar-label')];
     const measureLabels = () => {
-      for (const label of labels) labelWidths[label.textContent] = label.getBoundingClientRect().width;
+      for (const label of labels) labelWidths[label.textContent] = label.offsetWidth;
     };
     measureLabels();
     const observer = new ResizeObserver(measureLabels);
@@ -373,6 +373,35 @@
   }
   @media (max-width: 380px) {
     .bar-control { font-size: .875rem; }
+  }
+  @media (max-width: 800px), (orientation: landscape) and (max-height: 500px) {
+    .bar-menu,
+    .bar-menu.home {
+      --rail-top: max(72px, env(safe-area-inset-top));
+      --rail-bottom: max(16px, env(safe-area-inset-bottom));
+      --back-width: 28px;
+      --branch-gap: 4px;
+      --label-padding: 6px;
+      --menu-gap: clamp(12px, 6svh, 48px);
+      left: auto;
+      right: max(12px, env(safe-area-inset-right));
+      top: calc(100svh - var(--rail-bottom));
+      bottom: auto;
+      width: calc(100svh - var(--rail-top) - var(--rail-bottom));
+      transform: rotate(90deg);
+      transform-origin: top right;
+    }
+    .bar-menu.dataviz-open { --menu-gap: 8px; }
+  }
+  @media (orientation: landscape) and (max-height: 380px) {
+    .bar-control { font-size: .875rem; }
+    .bar-menu.dataviz-open {
+      --back-width: 24px;
+      --branch-gap: 3px;
+      --label-padding: 3px;
+      --menu-gap: 4px;
+      grid-template-columns: minmax(0, 36px) minmax(0, 36px) minmax(0, 1fr);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .bar-menu,
