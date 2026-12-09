@@ -16,7 +16,8 @@
   const collectionLinks = [
     { label: 'Films', href: '/movies' },
     { label: 'Books', href: '/books' },
-    { label: 'Music', href: '/music' }
+    { label: 'Music', href: '/music' },
+    { label: 'Habits', href: '/habits' }
   ];
   const isCollection = $derived(collectionLinks.some((link) => page.url.pathname === link.href));
   const isHome = $derived(page.url.pathname === '/');
@@ -283,7 +284,7 @@
   .dataviz { width: 100%; justify-items: center; overflow: hidden; }
   .open:not(.dataviz-open) .dataviz-label { opacity: 1; transition-delay: calc(var(--dot-pause) + 730ms); }
   .dataviz-open .dataviz-branch {
-    width: min(100%, calc(var(--back-width) + var(--collections-word-width) + var(--label-padding) * 6 + var(--branch-gap) * 3));
+    width: min(100%, calc(var(--back-width) + var(--collections-word-width) + var(--label-padding) * 8 + var(--branch-gap) * 4));
     grid-template-columns: minmax(0, var(--back-width)) minmax(0, 1fr);
   }
   .back-mark {
