@@ -298,21 +298,22 @@
     --sheet-accent: #01cbc8;
     --sheet-dim: #8f9b98;
     --sheet-line: color-mix(in srgb, var(--sheet-accent) 42%, transparent);
-    --sheet-dot: color-mix(in srgb, var(--sheet-accent) 17%, transparent);
     --row-height: 18px;
+    --page-top: clamp(104px, 14vh, 160px);
+    --page-bottom: 140px;
     min-height: 100svh;
-    padding: clamp(104px, 14vh, 160px) 5vw 140px;
+    padding: var(--page-top) 5vw var(--page-bottom);
     color: var(--sheet-ink);
     font-family: var(--bfont);
-    background: radial-gradient(circle, var(--sheet-dot) 1px, transparent 1.6px) 0 0 / 30px 30px;
   }
 
   .panel {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: clamp(22px, 4vw, 48px);
-    border: 1px solid var(--sheet-line);
-    background: rgba(24, 24, 24, .96);
+    width: 100%;
+    min-height: calc(100svh - var(--page-top) - var(--page-bottom));
+    margin: 0;
+    padding: clamp(22px, 4vw, 48px) 0;
+    border: 0;
+    background: transparent;
   }
 
   .heading { border-bottom: 1px solid var(--sheet-accent); padding-bottom: 17px; }
@@ -458,8 +459,8 @@
 
   @page { size: A4 landscape; margin: 10mm; }
   @media (max-width: 600px) {
-    .habits-page { padding: 100px 14px 130px; }
-    .panel { padding: 20px 16px; }
+    .habits-page { --page-top: 100px; --page-bottom: 130px; padding: var(--page-top) 14px var(--page-bottom); }
+    .panel { padding: 20px 0; }
     .eyebrow { margin-bottom: 20px; }
     .footer { align-items: flex-start; }
     .habit-row { gap: 7px; }
@@ -488,5 +489,3 @@
     .dot.today b { box-shadow: none; }
   }
 </style>
-
-
