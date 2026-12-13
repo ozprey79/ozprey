@@ -5,10 +5,13 @@ import { runtimeTotals } from '../watchTotals.server.js';
 export async function GET({ url, fetch }) {
 	if (!url.searchParams.has('offset')) {
 		const { archive, stale } = await refreshArchive();
+		const minutes = typeof archive.runtime === 'number' && Number.isFinite(archive.runtime)
+			? archive.runtime
+			: null;
 		return json({
 			movies: archive.items.filter(item => item.type === 'movie').length,
 			series: archive.items.filter(item => item.type === 'tv').length,
-			total: archive.items.length, stale
+			total: archive.items.length, minutes, stale
 		}, { headers: { 'cache-control': 'no-store' } });
 	}
 	const offset = Number(url.searchParams.get('offset'));

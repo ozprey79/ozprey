@@ -46,7 +46,11 @@ async function readArchive(fetch, token) {
 		}
 	}
 	if (items.size !== first.total_results) throw new Error('TMDB list changed during refresh');
-	return { items: [...items.values()], updatedAt: Date.now() };
+	return {
+		items: [...items.values()],
+		runtime: typeof first.runtime === 'number' && Number.isFinite(first.runtime) ? first.runtime : null,
+		updatedAt: Date.now()
+	};
 }
 
 export function currentArchive() {

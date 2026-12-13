@@ -60,7 +60,13 @@
 				if (!response.ok) throw new Error('Could not load all-time totals.');
 				return response.json();
 			};
-			allTimeTotals = { ...await read('/movies/totals'), minutes: 0, missing: 0 };
+			const listTotals = await read('/movies/totals');
+			if (Number.isFinite(listTotals.minutes)) {
+				allTimeTotals = { ...listTotals, missing: null };
+				totalsProcessed = listTotals.total;
+				return;
+			}
+			allTimeTotals = { ...listTotals, minutes: 0, missing: 0 };
 			let offset = 0;
 			do {
 				const batch = await read(`/movies/totals?offset=${offset}`);
@@ -90,7 +96,7 @@
 		<div><dd>{totals ? number.format(totals.movies + totals.series) : '—'}</dd>
 			{#if totals}<span class="summary-breakdown">{number.format(totals.movies)} movies · {number.format(totals.series)} series</span>{/if}
 		</div>
-		<div><dd>{hoursLoading ? 'Calculating…' : !totals || (summaryPeriod === 'all' && totalsError) || (totals.movies + totals.series > 0 && totals.missing === totals.movies + totals.series) ? 'Unavailable' : `${number.format(totals.minutes / 60)}h`}</dd></div>
+		<div><dd>{hoursLoading ? 'Loading…' : !totals || (summaryPeriod === 'all' && totalsError) || (totals.movies + totals.series > 0 && totals.missing === totals.movies + totals.series) ? 'Unavailable' : `${number.format(totals.minutes / 60)}h`}</dd></div>
 	</dl>
 	<label class="summary-period">Period <MinimalSelect label="Watching totals period" bind:value={summaryPeriod} onchange={loadTotals}><option value="2026">2026</option><option value="all">All time</option></MinimalSelect></label>
 	</footer>

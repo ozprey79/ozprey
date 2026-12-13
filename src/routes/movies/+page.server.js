@@ -1,7 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { dev } from '$app/environment';
 import { env } from '$env/dynamic/private';
-import { runtimeTotals } from './watchTotals.server.js';
 import { productionCountries } from './movieCountries.js';
 
 const API = 'https://api.themoviedb.org';
@@ -185,7 +184,6 @@ async function buildPayload(fetch, listId) {
 	const items = await enrichMovies(fetch, baseItems);
 	const series = [...new Map(listPages.flatMap(page => page.results ?? [])
 		.filter(item => item.media_type === 'tv').map(item => [item.id, { id: item.id, type: 'tv' }])).values()];
-	const seriesTotals = await runtimeTotals(series, fetch);
 
 	if (dev) {
 		console.log(
@@ -204,8 +202,7 @@ async function buildPayload(fetch, listId) {
 		movies: items,
 		watchTotals: {
 			movies: items.length, series: series.length,
-			minutes: items.reduce((sum, movie) => sum + movie.runtime, 0) + seriesTotals.minutes,
-			missing: items.filter(movie => !movie.runtime).length + seriesTotals.missing
+			minutes: Number(firstPage.runtime) || 0
 		}
 	};
 }
